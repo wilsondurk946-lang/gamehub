@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +8,10 @@
 <title>GameHub - Discover Games</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -22,13 +27,21 @@ header {
 
 header h1 {
     color: #00ff88;
+    font-size: 32px;
     margin: 0 0 15px;
+    text-shadow: 0 0 12px #00ff88;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin: 0 10px;
 }
 
 nav a:hover {
@@ -37,11 +50,12 @@ nav a:hover {
 
 .hero {
     text-align: center;
-    padding: 60px 20px;
+    padding: 65px 20px;
+    background: linear-gradient(135deg, #101923, #0b0d12);
 }
 
 .hero h2 {
-    font-size: 40px;
+    font-size: 38px;
 }
 
 .hero p {
@@ -58,11 +72,21 @@ button {
 }
 
 .store {
-    padding: 30px 20px;
+    padding: 35px 20px;
 }
 
 .store h2 {
     text-align: center;
+}
+
+.search {
+    display: block;
+    width: 90%;
+    max-width: 500px;
+    margin: 25px auto;
+    padding: 13px;
+    border-radius: 6px;
+    border: none;
 }
 
 .games {
@@ -78,6 +102,11 @@ button {
     border-radius: 10px;
     overflow: hidden;
     padding-bottom: 20px;
+    transition: transform 0.3s;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
 }
 
 .game-image {
@@ -86,7 +115,7 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 50px;
+    font-size: 55px;
 }
 
 .game-info {
@@ -106,19 +135,21 @@ button {
     color: #00ff88;
 }
 
+.game-info p {
+    color: #aaa;
+}
+
 .price {
-    color: #00ff88;
+    color: #00ff88 !important;
     font-weight: bold;
 }
 
-.search {
-    display: block;
-    width: 90%;
-    max-width: 500px;
-    margin: 20px auto;
-    padding: 12px;
-    border-radius: 6px;
-    border: none;
+footer {
+    background: #151821;
+    text-align: center;
+    padding: 20px;
+    color: #aaa;
+    margin-top: 40px;
 }
 </style>
 </head>
@@ -129,12 +160,12 @@ button {
     <h1>GAMEHUB</h1>
 
     <nav>
-    <a href="index.html">Home</a>
-    <a href="#store">Store</a>
-    <a href="library.html">Library</a>
-    <a href="#">Community</a>
-    <a href="login.html">Login</a>
-</nav>
+        <a href="index.html">Home</a>
+        <a href="#store">Store</a>
+        <a href="library.html">Library</a>
+        <a href="#">Community</a>
+        <a href="login.html">Login</a>
+    </nav>
 </header>
 
 <section class="hero">
@@ -159,130 +190,134 @@ button {
     <div class="games">
 
         <div class="game-card">
-
-            <div class="game-image">
-                ⚔️
-            </div>
-
+            <div class="game-image">⚔️</div>
             <div class="game-info">
-
-                <h3>
-                    <a href="game.html">
-                        Shadow Warriors
-                    </a>
-                </h3>
-
+                <h3><a href="game.html">Shadow Warriors</a></h3>
                 <p>Epic ninja action adventure.</p>
-
                 <p class="price">$19.99</p>
-
             </div>
         </div>
 
         <div class="game-card">
-
-            <div class="game-image">
-                🚀
-            </div>
-
+            <div class="game-image">🚀</div>
             <div class="game-info">
                 <h3>Galaxy Racer</h3>
                 <p>Race through the galaxy.</p>
                 <p class="price">$14.99</p>
             </div>
-
         </div>
 
         <div class="game-card">
-
-            <div class="game-image">
-                🧟
-            </div>
-
+            <div class="game-image">🧟</div>
             <div class="game-info">
                 <h3>Zombie Night</h3>
                 <p>Survive the zombie apocalypse.</p>
                 <p class="price">$9.99</p>
             </div>
-
         </div>
 
         <div class="game-card">
-
-            <div class="game-image">
-                🏎️
-            </div>
-
+            <div class="game-image">🏎️</div>
             <div class="game-info">
                 <h3>Street Racer</h3>
                 <p>Fast street racing action.</p>
                 <p class="price">FREE</p>
             </div>
-
         </div>
 
     </div>
 
 </section>
 
+<footer>
+    <p>© 2026 GameHub. All rights reserved.</p>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-  
+
 const SUPABASE_URL = "https://itojjtyjzyvsxeflqsmm.supabase.co";
-const SUPABASE_KEY =sb_publishable_WKqJAkoyftF6bLFCWYnSoQ_RLwEgkqr
-  const supabaseClient = window.supabase.createClient(
+
+// Put your Supabase publishable key between these quotes.
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
-  );
+);
 
-  
 async function loadGames() {
-    const { data, error } = await supabaseClient
-        .from("games")
-        .select("*");
-
-    if (error) {
-        console.error("Could not load games:", error);
-        return;
-    }
-
-    console.log("Games loaded from Supabase:", data);
 
     const gamesContainer = document.querySelector(".games");
-gamesContainer.innerHTML = "";
-    if (!gamesContainer || !data) return;
 
-    data.forEach((game) => {
-        const card = document.createElement("div");
-        card.className = "game-card";
+    try {
 
-        const title = document.createElement("h3");
-        title.textContent = game.title || "Untitled Game";
+        const { data, error } = await supabaseClient
+            .from("games")
+            .select("*");
 
-        const description = document.createElement("p");
-        description.textContent = game.description || "";
+        if (error) {
+            console.error("Supabase error:", error);
+            return;
+        }
 
-        const category = document.createElement("p");
-        category.textContent = game.category || "";
+        if (!data || data.length === 0) {
+            return;
+        }
 
-        card.append(title, description, category);
-        gamesContainer.appendChild(card);
-    });
+        gamesContainer.innerHTML = "";
+
+        data.forEach(game => {
+
+            const card = document.createElement("div");
+            card.className = "game-card";
+
+            const image = document.createElement("div");
+            image.className = "game-image";
+            image.textContent = "🎮";
+
+            const info = document.createElement("div");
+            info.className = "game-info";
+
+            const title = document.createElement("h3");
+            title.textContent = game.title || "Untitled Game";
+
+            const description = document.createElement("p");
+            description.textContent = game.description || "";
+
+            const category = document.createElement("p");
+            category.textContent = game.category || "";
+
+            info.append(title, description, category);
+            card.append(image, info);
+
+            gamesContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+        console.error("Game loading failed:", error);
+    }
 }
 
 loadGames();
-const searchInput = document.querySelector(".search");
 
-searchInput.addEventListener("input", () => {
-  const searchTerm = searchInput.value.toLowerCase().trim();
+document.querySelector(".search").addEventListener("input", function() {
 
-  document.querySelectorAll(".games .game-card").forEach(card => {
-    card.style.display = card.textContent.toLowerCase().includes(searchTerm)
-      ? ""
-      : "none";
-  });
+    const searchTerm = this.value.toLowerCase().trim();
+
+    document.querySelectorAll(".games .game-card").forEach(card => {
+
+        card.style.display =
+            card.textContent.toLowerCase().includes(searchTerm)
+            ? ""
+            : "none";
+
+    });
+
 });
+
 </script>
 
 </body>
