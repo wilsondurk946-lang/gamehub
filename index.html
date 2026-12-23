@@ -272,7 +272,17 @@ gamesContainer.innerHTML = "";
 }
 
 loadGames();
+const searchInput = document.querySelector(".search");
 
+searchInput.addEventListener("input", () => {
+  const searchTerm = searchInput.value.toLowerCase().trim();
+
+  document.querySelectorAll(".games .game-card").forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(searchTerm)
+      ? ""
+      : "none";
+  });
+});
 </script>
 
 </body>
